@@ -1,0 +1,21 @@
+import { getCurrentUser } from "@/lib/auth";
+import { EXPORT_LEAD_SOURCE } from "@/lib/constants";
+import { getVisibleLeads } from "@/lib/data";
+import { buildExportLeadsPdfBuffer } from "@/lib/export-lead-exporters";
+
+export const runtime = "nodejs";
+
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) return new Response("Unauthorized", { status: 401 });
+
+  const leads = await getVisibleLeads(user, { source: EXPORT_LEAD_SOURCE });
+  const buffer = await buildExportLeadsPdfBuffer(leads);
+
+  return new Response(buffer, {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": 'attachment; filename="responsive-industries-export-leads.pdf"',
+    },
+  });
+}
